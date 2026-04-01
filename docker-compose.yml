@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: cardgame-db
+    environment:
+      POSTGRES_DB: cardgame
+      POSTGRES_USER: cardgame
+      POSTGRES_PASSWORD: cardgame123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

@@ -1,0 +1,21 @@
+# Backend
+backend/**/bin/
+backend/**/obj/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+pgdata/

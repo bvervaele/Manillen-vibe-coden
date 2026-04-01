@@ -1,0 +1,6 @@
+@CardGame.API_HostAddress = http://localhost:5195
+
+GET {{CardGame.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
