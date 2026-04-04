@@ -2,15 +2,25 @@ using System.Text.Json;
 
 namespace CardGame.API.Services;
 
+public static class Json
+{
+    public static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+}
+
 public record Card(string Suit, string Rank, int Value);
 
 public class GameService
 {
     private static readonly string[] Suits = { "Hearts", "Diamonds", "Clubs", "Spades" };
+
+    // Manillen point values: 10=5, Ace=4, King=3, Queen=2, Jack=1, rest=0
     private static readonly (string Rank, int Value)[] Ranks =
     {
-        ("7", 0), ("8", 0), ("9", 0), ("10", 10),
-        ("Jack", 2), ("Queen", 3), ("King", 4), ("Ace", 11)
+        ("7", 0), ("8", 0), ("9", 0), ("Jack", 1),
+        ("Queen", 2), ("King", 3), ("Ace", 4), ("10", 5)
     };
 
     public static List<Card> CreateDeck()
@@ -41,6 +51,8 @@ public class GameService
             hands[i] = deck.Skip(i * 8).Take(8).ToList();
         return hands;
     }
+
+    public static string GetSuitName(int index) => Suits[index];
 
     public static int GetSuitIndex(string suit) => suit switch
     {
@@ -78,13 +90,75 @@ public class GameService
         return winner.Seat;
     }
 
+    // Manillen card strength: 10 (Manille) > Ace > King > Queen > Jack > 9 > 8 > 7
     private static int CardStrength(Card card) => card.Rank switch
     {
         "7" => 1, "8" => 2, "9" => 3, "Jack" => 4,
-        "Queen" => 5, "King" => 6, "10" => 7, "Ace" => 8,
+        "Queen" => 5, "King" => 6, "Ace" => 7, "10" => 8,
         _ => 0
     };
 
-    public static string Serialize<T>(T obj) => JsonSerializer.Serialize(obj);
-    public static T Deserialize<T>(string json) => JsonSerializer.Deserialize<T>(json)!;
+    /// <summary>
+    /// Validates whether a card play is legal under Manillen rules:
+    /// 1. Must follow lead suit if possible
+    /// 2. If can't follow suit, must play trump if possible — UNLESS partner is winning the trick
+    /// </summary>
+    public static (bool IsValid, string? Error) ValidatePlay(Card card, List<Card> hand, List<TrickPlay> trick, int trumpSuit, int playerSeat)
+    {
+        if (trick.Count == 0)
+            return (true, null); // Leading player can play anything
+
+        var leadSuit = trick[0].Card.Suit;
+        var trumpSuitName = Suits[trumpSuit];
+
+        // Must follow lead suit if possible
+        if (card.Suit != leadSuit && hand.Any(c => c.Suit == leadSuit))
+            return (false, "Must follow lead suit");
+
+        // If can't follow suit, must play trump if possible — unless partner is winning
+        if (!hand.Any(c => c.Suit == leadSuit) && card.Suit != trumpSuitName && hand.Any(c => c.Suit == trumpSuitName))
+        {
+            // Check if partner is currently winning the trick
+            var trickCards = trick.Select(t => (t.Seat, t.Card)).ToList();
+            var currentWinner = DetermineTrickWinner(trickCards, trumpSuit);
+            bool partnerIsWinning = GetTeam(currentWinner) == GetTeam(playerSeat);
+
+            if (!partnerIsWinning)
+                return (false, "Must play trump when you can't follow suit");
+        }
+
+        // When trump is not the lead suit and you play a trump,
+        // you must overtrump (play higher than the highest trump already played)
+        // — unless you only have lower trumps
+        if (leadSuit != trumpSuitName && card.Suit == trumpSuitName)
+        {
+            var highestTrumpInTrick = trick
+                .Where(t => t.Card.Suit == trumpSuitName)
+                .Select(t => CardStrength(t.Card))
+                .DefaultIfEmpty(0)
+                .Max();
+
+            if (highestTrumpInTrick > 0 && CardStrength(card) < highestTrumpInTrick)
+            {
+                // Check if player has any trump higher than the current highest
+                bool hasHigherTrump = hand.Any(c => c.Suit == trumpSuitName && CardStrength(c) > highestTrumpInTrick);
+                if (hasHigherTrump)
+                    return (false, "Must play a higher trump card");
+            }
+        }
+
+        return (true, null);
+    }
+
+    /// <summary>
+    /// Returns the team index (0 or 1) for a given seat.
+    /// Team 0: seats 0 and 2 (partners across)
+    /// Team 1: seats 1 and 3 (partners across)
+    /// </summary>
+    public static int GetTeam(int seat) => seat % 2;
+
+    public static string Serialize<T>(T obj) => JsonSerializer.Serialize(obj, Json.Options);
+    public static T Deserialize<T>(string json) => JsonSerializer.Deserialize<T>(json, Json.Options)!;
 }
+
+public record TrickPlay(int Seat, Card Card);

@@ -295,6 +295,23 @@ input:focus {
   border: 2px dashed #333;
 }
 
+.team-hint {
+  color: #aaa;
+  font-size: 12px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.seat.team-color-0.occupied {
+  border: 2px solid #0f3460;
+  background: #0f3460;
+}
+
+.seat.team-color-1.occupied {
+  border: 2px solid #533483;
+  background: #533483;
+}
+
 .seat.occupied {
   border: 2px solid #0f3460;
   background: #0f3460;
@@ -596,4 +613,217 @@ input:focus {
   height: 100vh;
   font-size: 20px;
   color: #e94560;
+}
+
+/* Team scores in info bar */
+.team-scores {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.team-score {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: #1a1a2e;
+}
+
+.team-score.my-team {
+  background: #0f3460;
+  border: 1px solid #e94560;
+}
+
+.score-divider {
+  color: #555;
+}
+
+.round-info {
+  font-weight: bold;
+}
+
+.waiting-trump {
+  color: #f39c12;
+  font-style: italic;
+}
+
+.error-inline {
+  color: #e94560;
+  font-weight: bold;
+}
+
+/* Dealer badge */
+.dealer-badge {
+  background: #f39c12;
+  color: #000;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: bold;
+  margin-left: 6px;
+}
+
+.player-team-info {
+  font-size: 10px;
+  color: #aaa;
+  margin-top: 2px;
+}
+
+.player-label.team-0 {
+  border-left: 3px solid #0f3460;
+}
+
+.player-label.team-1 {
+  border-left: 3px solid #533483;
+}
+
+/* Trump Selection Overlay */
+.trump-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.trump-card {
+  background: #16213e;
+  padding: 40px;
+  border-radius: 16px;
+  text-align: center;
+  min-width: 400px;
+}
+
+.trump-card h2 {
+  color: #e94560;
+  margin-bottom: 8px;
+  font-size: 28px;
+}
+
+.trump-card p {
+  color: #aaa;
+  margin-bottom: 24px;
+}
+
+.trump-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.trump-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.trump-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 20px rgba(233, 69, 96, 0.3);
+}
+
+.trump-symbol {
+  font-size: 40px;
+}
+
+.trump-btn-hearts, .trump-btn-diamonds {
+  background: #8b1a1a;
+  color: #ff6b6b;
+}
+
+.trump-btn-hearts:hover, .trump-btn-diamonds:hover {
+  background: #a52020;
+}
+
+.trump-btn-clubs, .trump-btn-spades {
+  background: #1a1a3e;
+  color: #ccc;
+}
+
+.trump-btn-clubs:hover, .trump-btn-spades:hover {
+  background: #2a2a4e;
+}
+
+/* Round Over Overlay */
+.round-over-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 90;
+}
+
+.round-over-card {
+  background: #16213e;
+  padding: 32px;
+  border-radius: 16px;
+  text-align: center;
+  min-width: 350px;
+}
+
+.round-over-card h2 {
+  color: #f39c12;
+  margin-bottom: 16px;
+}
+
+.round-scores {
+  margin-bottom: 16px;
+}
+
+.round-score-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px;
+  margin-bottom: 8px;
+  background: #1a1a2e;
+  border-radius: 8px;
+  font-size: 18px;
+}
+
+.round-score-row.my-team {
+  border: 1px solid #e94560;
+}
+
+.round-totals {
+  color: #aaa;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+.round-pts {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.next-round-msg {
+  color: #aaa;
+  font-style: italic;
+}
+
+/* Game Over updates */
+.winning-team {
+  font-size: 24px;
+  color: #f39c12;
+  margin-bottom: 8px;
+}
+
+.team-members {
+  font-size: 18px;
+  color: #eee;
+  margin-bottom: 24px;
+}
+
+.waiting-host {
+  color: #aaa;
+  font-style: italic;
+  margin-top: 16px;
 }

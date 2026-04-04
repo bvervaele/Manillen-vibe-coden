@@ -31,6 +31,9 @@ namespace CardGame.API.Migrations
                     b.Property<int>("CurrentPlayerSeat")
                         .HasColumnType("integer");
 
+                    b.Property<int>("DealerSeat")
+                        .HasColumnType("integer");
+
                     b.Property<string>("DeckState")
                         .IsRequired()
                         .HasColumnType("text");
@@ -48,6 +51,10 @@ namespace CardGame.API.Migrations
                     b.Property<int>("Round")
                         .HasColumnType("integer");
 
+                    b.Property<string>("RoundScoresState")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("ScoresState")
                         .IsRequired()
                         .HasColumnType("text");
@@ -55,12 +62,21 @@ namespace CardGame.API.Migrations
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("TrickNumber")
+                        .HasColumnType("integer");
+
                     b.Property<string>("TrickState")
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("TrumpChosenBy")
+                        .HasColumnType("integer");
+
                     b.Property<int>("TrumpSuit")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("WaitingForTrump")
+                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 

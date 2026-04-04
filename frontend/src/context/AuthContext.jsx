@@ -7,9 +7,9 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const username = localStorage.getItem('username');
-    const userId = localStorage.getItem('userId');
+    const token = sessionStorage.getItem('token');
+    const username = sessionStorage.getItem('username');
+    const userId = sessionStorage.getItem('userId');
     if (token && username && userId) {
       setUser({ token, username, userId });
     }
@@ -17,16 +17,16 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = (data) => {
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('username', data.username);
-    localStorage.setItem('userId', data.userId);
+    sessionStorage.setItem('token', data.token);
+    sessionStorage.setItem('username', data.username);
+    sessionStorage.setItem('userId', data.userId);
     setUser(data);
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('username');
-    localStorage.removeItem('userId');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('username');
+    sessionStorage.removeItem('userId');
     setUser(null);
   };
 

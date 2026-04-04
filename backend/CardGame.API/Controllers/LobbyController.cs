@@ -82,29 +82,43 @@ public class LobbyController : ControllerBase
         if (lobby == null) return NotFound("Lobby not found");
         if (lobby.Status != LobbyStatus.Waiting) return BadRequest("Game already started");
         if (lobby.Players.Count >= 4) return BadRequest("Lobby is full");
-        if (lobby.Players.Any(p => p.UserId == userId)) return BadRequest("Already in lobby");
+        if (lobby.Players.Any(p => p.UserId == userId)) return Ok(MapLobby(lobby));
 
         var nextSeat = Enumerable.Range(0, 4).First(s => !lobby.Players.Any(p => p.Seat == s));
         lobby.Players.Add(new LobbyPlayer { UserId = userId, Seat = nextSeat });
         await _db.SaveChangesAsync();
 
-        return Ok(MapLobby(lobby));
+        // Reload with User navigation properties populated
+        var result = await _db.Lobbies
+            .Include(l => l.Players).ThenInclude(p => p.User)
+            .FirstAsync(l => l.Id == lobby.Id);
+
+        return Ok(MapLobby(result));
     }
 
     [HttpPost("{id}/leave")]
     public async Task<ActionResult> LeaveLobby(Guid id)
     {
         var userId = GetUserId();
-        var player = await _db.LobbyPlayers.FirstOrDefaultAsync(p => p.LobbyId == id && p.UserId == userId);
+        var lobby = await _db.Lobbies
+            .Include(l => l.Players)
+            .FirstOrDefaultAsync(l => l.Id == id);
+
+        if (lobby == null) return NotFound();
+
+        var player = lobby.Players.FirstOrDefault(p => p.UserId == userId);
         if (player == null) return NotFound();
 
-        _db.LobbyPlayers.Remove(player);
+        lobby.Players.Remove(player);
 
-        var lobby = await _db.Lobbies.Include(l => l.Players).FirstAsync(l => l.Id == id);
-        if (!lobby.Players.Any())
+        if (lobby.Players.Count == 0)
+        {
             _db.Lobbies.Remove(lobby);
+        }
         else if (lobby.HostId == userId)
+        {
             lobby.HostId = lobby.Players.First().UserId;
+        }
 
         await _db.SaveChangesAsync();
         return Ok();
