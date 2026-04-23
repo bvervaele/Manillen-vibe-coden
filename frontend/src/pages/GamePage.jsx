@@ -343,6 +343,7 @@ export default function GamePage() {
         })}
 
         <div className="table-center">
+          <img src="/logo-fdk.png" alt="FC De Kampioenen" className="table-logo" />
           {!waitingForTrump && currentTrick.length === 0 && !gameOver && !roundOver && (
             <div className="table-text">
               {currentPlayer === mySeat ? 'Your turn!' : 'Waiting for player...'}

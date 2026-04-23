@@ -468,6 +468,13 @@ input:focus {
   transform: translate(-50%, -50%);
 }
 
+.table-logo {
+  width: 120px;
+  height: auto;
+  opacity: 0.6;
+  margin-bottom: 8px;
+}
+
 .table-text {
   color: #aaa;
   font-size: 18px;
