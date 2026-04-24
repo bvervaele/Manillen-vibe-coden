@@ -834,3 +834,89 @@ input:focus {
   font-style: italic;
   margin-top: 16px;
 }
+
+/* View Last Trick */
+.btn-last-trick {
+  padding: 4px 12px;
+  font-size: 12px;
+  background: #0f3460;
+  border-radius: 6px;
+}
+
+.btn-last-trick:hover {
+  background: #16213e;
+}
+
+.last-trick-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 95;
+}
+
+.last-trick-popup {
+  background: #16213e;
+  padding: 32px;
+  border-radius: 16px;
+  text-align: center;
+  min-width: 400px;
+}
+
+.last-trick-popup h2 {
+  color: #f39c12;
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.last-trick-cards {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.last-trick-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #1a1a2e;
+}
+
+.last-trick-entry.winner {
+  background: #0f3460;
+  border: 2px solid #f39c12;
+}
+
+.last-trick-player-name {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.winner-badge {
+  font-size: 10px;
+  background: #f39c12;
+  color: #000;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.last-trick-info {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 16px;
+}
+
+.last-trick-points {
+  color: #f39c12;
+  font-weight: bold;
+}

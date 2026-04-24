@@ -216,6 +216,8 @@ public class GameHub : Hub
             // Points go into round scores (not game score yet)
             roundScores[winnerTeam] += trickPoints;
 
+            var trickCardsForClient = trick.Select(t => new { t.Seat, t.Card }).ToList();
+
             await Clients.Group(lobbyId).SendAsync("TrickComplete", new
             {
                 WinnerSeat = winnerSeat,
@@ -224,7 +226,8 @@ public class GameHub : Hub
                 RoundScores = roundScores,
                 Scores = scores,
                 IsLastTrick = isLastTrick,
-                TrickNumber = game.TrickNumber
+                TrickNumber = game.TrickNumber,
+                Cards = trickCardsForClient
             });
 
             trick.Clear();
