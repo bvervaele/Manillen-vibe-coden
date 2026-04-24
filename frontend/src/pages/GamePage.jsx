@@ -22,6 +22,7 @@ export default function GamePage() {
   const [scores, setScores] = useState({ 0: 0, 1: 0 });
   const [roundScores, setRoundScores] = useState({ 0: 0, 1: 0 });
   const [trump, setTrump] = useState(null);
+  const [isNoTrump, setIsNoTrump] = useState(false);
   const [round, setRound] = useState(1);
   const [dealerSeat, setDealerSeat] = useState(0);
   const [waitingForTrump, setWaitingForTrump] = useState(false);
@@ -65,6 +66,7 @@ export default function GamePage() {
         setCurrentPlayer(state.currentPlayerSeat);
         setWaitingForTrump(state.waitingForTrump);
         if (state.trump) setTrump(state.trump);
+        setIsNoTrump(!!state.isNoTrump);
         if (state.currentTrick?.length > 0) setCurrentTrick(state.currentTrick);
       });
 
@@ -79,6 +81,7 @@ export default function GamePage() {
           setScores(s);
           setRoundScores({ 0: 0, 1: 0 });
           setTrump(null);
+          setIsNoTrump(false);
           setCurrentTrick([]);
           setLastTrick(null);
           setRoundOver(null);
@@ -99,9 +102,10 @@ export default function GamePage() {
         }
       });
 
-      conn.on('TrumpChosen', ({ trump: t, trumpSuit, chosenBy, currentPlayerSeat }) => {
+      conn.on('TrumpChosen', ({ trump: t, trumpSuit, isNoTrump: noTrump, chosenBy, currentPlayerSeat }) => {
         if (mounted) {
           setTrump(t);
+          setIsNoTrump(!!noTrump);
           setWaitingForTrump(false);
           setCurrentPlayer(currentPlayerSeat);
         }
@@ -258,7 +262,11 @@ export default function GamePage() {
         </span>
         {trump && (
           <span>
-            Trump: <strong className={`trump-${trump.toLowerCase()}`}>{SUIT_SYMBOLS[trump]} {trump}</strong>
+            {isNoTrump ? (
+              <strong className="trump-notrump">No Trump (2x)</strong>
+            ) : (
+              <>Trump: <strong className={`trump-${trump.toLowerCase()}`}>{SUIT_SYMBOLS[trump]} {trump}</strong></>
+            )}
           </span>
         )}
         {waitingForTrump && <span className="waiting-trump">Waiting for dealer to pick trump...</span>}
@@ -284,6 +292,10 @@ export default function GamePage() {
                 </button>
               ))}
             </div>
+            <button className="trump-btn trump-btn-notrump" onClick={() => chooseTrump(4)}>
+              <span className="trump-symbol">&#x2205;</span>
+              <span>No Trump (2x)</span>
+            </button>
           </div>
         </div>
       )}

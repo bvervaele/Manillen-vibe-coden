@@ -120,7 +120,7 @@ public class GameHub : Hub
             return;
         }
 
-        if (trumpSuit < 0 || trumpSuit > 3)
+        if (trumpSuit < 0 || trumpSuit > GameService.NoTrump)
         {
             await Clients.Caller.SendAsync("Error", "Invalid trump suit");
             return;
@@ -129,16 +129,17 @@ public class GameHub : Hub
         game.TrumpSuit = trumpSuit;
         game.TrumpChosenBy = player.Seat;
         game.WaitingForTrump = false;
-        // Player to the left of dealer starts
         game.CurrentPlayerSeat = (game.DealerSeat + 1) % 4;
 
         await _db.SaveChangesAsync();
 
-        var trumpName = GameService.GetSuitName(trumpSuit);
+        var isNoTrump = trumpSuit == GameService.NoTrump;
+        var trumpName = isNoTrump ? "NoTrump" : GameService.GetSuitName(trumpSuit);
         await Clients.Group(lobbyId).SendAsync("TrumpChosen", new
         {
             Trump = trumpName,
             TrumpSuit = trumpSuit,
+            IsNoTrump = isNoTrump,
             ChosenBy = game.DealerSeat,
             CurrentPlayerSeat = game.CurrentPlayerSeat
         });
@@ -234,8 +235,9 @@ public class GameHub : Hub
             if (isLastTrick)
             {
                 // Round over — only points over 30 count toward game score
-                int team0Earned = Math.Max(0, roundScores[0] - 30);
-                int team1Earned = Math.Max(0, roundScores[1] - 30);
+                int multiplier = game.TrumpSuit == GameService.NoTrump ? 2 : 1;
+                int team0Earned = Math.Max(0, roundScores[0] - 30) * multiplier;
+                int team1Earned = Math.Max(0, roundScores[1] - 30) * multiplier;
                 scores[0] += team0Earned;
                 scores[1] += team1Earned;
 
@@ -354,7 +356,8 @@ public class GameHub : Hub
             Round = game.Round,
             DealerSeat = game.DealerSeat,
             TrumpSuit = game.TrumpSuit,
-            Trump = game.TrumpSuit >= 0 ? GameService.GetSuitName(game.TrumpSuit) : (string?)null,
+            Trump = game.TrumpSuit == GameService.NoTrump ? "NoTrump" : (game.TrumpSuit >= 0 ? GameService.GetSuitName(game.TrumpSuit) : (string?)null),
+            IsNoTrump = game.TrumpSuit == GameService.NoTrump,
             CurrentPlayerSeat = game.CurrentPlayerSeat,
             WaitingForTrump = game.WaitingForTrump,
             Scores = scores,

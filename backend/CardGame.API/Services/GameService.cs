@@ -59,31 +59,46 @@ public class GameService
         "Hearts" => 0, "Diamonds" => 1, "Clubs" => 2, "Spades" => 3, _ => -1
     };
 
+    public const int NoTrump = 4;
+
     public static int DetermineTrickWinner(List<(int Seat, Card Card)> trick, int trumpSuit)
     {
         var leadSuit = trick[0].Card.Suit;
-        var trumpSuitName = Suits[trumpSuit];
+        bool isNoTrump = trumpSuit == NoTrump;
 
         (int Seat, Card Card) winner = trick[0];
 
-        foreach (var play in trick.Skip(1))
+        if (isNoTrump)
         {
-            bool currentIsTrump = winner.Card.Suit == trumpSuitName;
-            bool candidateIsTrump = play.Card.Suit == trumpSuitName;
+            foreach (var play in trick.Skip(1))
+            {
+                if (play.Card.Suit == leadSuit && (winner.Card.Suit != leadSuit || CardStrength(play.Card) > CardStrength(winner.Card)))
+                    winner = play;
+            }
+        }
+        else
+        {
+            var trumpSuitName = Suits[trumpSuit];
 
-            if (candidateIsTrump && !currentIsTrump)
+            foreach (var play in trick.Skip(1))
             {
-                winner = play;
-            }
-            else if (candidateIsTrump && currentIsTrump)
-            {
-                if (CardStrength(play.Card) > CardStrength(winner.Card))
+                bool currentIsTrump = winner.Card.Suit == trumpSuitName;
+                bool candidateIsTrump = play.Card.Suit == trumpSuitName;
+
+                if (candidateIsTrump && !currentIsTrump)
+                {
                     winner = play;
-            }
-            else if (!candidateIsTrump && !currentIsTrump && play.Card.Suit == leadSuit)
-            {
-                if (winner.Card.Suit != leadSuit || CardStrength(play.Card) > CardStrength(winner.Card))
-                    winner = play;
+                }
+                else if (candidateIsTrump && currentIsTrump)
+                {
+                    if (CardStrength(play.Card) > CardStrength(winner.Card))
+                        winner = play;
+                }
+                else if (!candidateIsTrump && !currentIsTrump && play.Card.Suit == leadSuit)
+                {
+                    if (winner.Card.Suit != leadSuit || CardStrength(play.Card) > CardStrength(winner.Card))
+                        winner = play;
+                }
             }
         }
 
@@ -106,19 +121,23 @@ public class GameService
     public static (bool IsValid, string? Error) ValidatePlay(Card card, List<Card> hand, List<TrickPlay> trick, int trumpSuit, int playerSeat)
     {
         if (trick.Count == 0)
-            return (true, null); // Leading player can play anything
+            return (true, null);
 
         var leadSuit = trick[0].Card.Suit;
-        var trumpSuitName = Suits[trumpSuit];
 
         // Must follow lead suit if possible
         if (card.Suit != leadSuit && hand.Any(c => c.Suit == leadSuit))
             return (false, "Must follow lead suit");
 
+        // No trump rules: only follow-suit applies, no must-trump or overtrump
+        if (trumpSuit == NoTrump)
+            return (true, null);
+
+        var trumpSuitName = Suits[trumpSuit];
+
         // If can't follow suit, must play trump if possible — unless partner is winning
         if (!hand.Any(c => c.Suit == leadSuit) && card.Suit != trumpSuitName && hand.Any(c => c.Suit == trumpSuitName))
         {
-            // Check if partner is currently winning the trick
             var trickCards = trick.Select(t => (t.Seat, t.Card)).ToList();
             var currentWinner = DetermineTrickWinner(trickCards, trumpSuit);
             bool partnerIsWinning = GetTeam(currentWinner) == GetTeam(playerSeat);
@@ -127,9 +146,7 @@ public class GameService
                 return (false, "Must play trump when you can't follow suit");
         }
 
-        // When trump is not the lead suit and you play a trump,
-        // you must overtrump (play higher than the highest trump already played)
-        // — unless you only have lower trumps
+        // Must overtrump when trump isn't the lead suit
         if (leadSuit != trumpSuitName && card.Suit == trumpSuitName)
         {
             var highestTrumpInTrick = trick
@@ -140,7 +157,6 @@ public class GameService
 
             if (highestTrumpInTrick > 0 && CardStrength(card) < highestTrumpInTrick)
             {
-                // Check if player has any trump higher than the current highest
                 bool hasHigherTrump = hand.Any(c => c.Suit == trumpSuitName && CardStrength(c) > highestTrumpInTrick);
                 if (hasHigherTrump)
                     return (false, "Must play a higher trump card");
