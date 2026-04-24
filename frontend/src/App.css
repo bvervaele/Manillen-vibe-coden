@@ -382,9 +382,10 @@ input:focus {
   gap: 24px;
   align-items: center;
   padding: 12px 24px;
-  background: #16213e;
+  background: linear-gradient(90deg, #16213e 0%, #0f3460 50%, #16213e 100%);
   border-bottom: 2px solid #0f3460;
   font-size: 16px;
+  flex-wrap: wrap;
 }
 
 .trump-hearts, .trump-diamonds {
@@ -403,10 +404,11 @@ input:focus {
 .game-table {
   flex: 1;
   position: relative;
-  background: radial-gradient(ellipse at center, #1b4332 0%, #0f3460 50%, #16213e 100%);
+  background: radial-gradient(ellipse at center, #1b5e3a 0%, #145a32 30%, #0f3460 60%, #16213e 100%);
   border: 8px solid #2d6a4f;
   border-radius: 50%;
   margin: 20px 60px;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.3);
 }
 
 .player-position {
@@ -444,11 +446,19 @@ input:focus {
   border-radius: 8px;
   font-size: 14px;
   white-space: nowrap;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
 }
 
 .player-label.active {
   background: #e94560;
   font-weight: bold;
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(233, 69, 96, 0.4); }
+  50% { box-shadow: 0 0 20px rgba(233, 69, 96, 0.8); }
 }
 
 .turn-indicator {
@@ -476,9 +486,11 @@ input:focus {
 }
 
 .table-text {
-  color: #aaa;
+  color: #ccc;
   font-size: 18px;
   white-space: nowrap;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
 .trick-card {
@@ -489,21 +501,23 @@ input:focus {
 .playing-card {
   width: 80px;
   height: 120px;
-  background: white;
-  border-radius: 8px;
+  background: linear-gradient(135deg, #fff 0%, #f5f5f5 100%);
+  border-radius: 10px;
   position: relative;
   cursor: default;
   user-select: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   display: inline-block;
   margin: 0 -10px;
+  border: 1px solid #ddd;
 }
 
 .playing-card.small {
   width: 60px;
   height: 90px;
   font-size: 12px;
+  border-radius: 8px;
 }
 
 .playing-card.playable {
@@ -511,8 +525,9 @@ input:focus {
 }
 
 .playing-card.playable:hover {
-  transform: translateY(-12px);
-  box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+  transform: translateY(-16px) scale(1.05);
+  box-shadow: 0 12px 24px rgba(233, 69, 96, 0.5);
+  z-index: 10;
 }
 
 .card-corner {
@@ -532,8 +547,8 @@ input:focus {
 }
 
 .card-rank {
-  font-size: 14px;
-  font-weight: bold;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .card-suit {
@@ -545,7 +560,8 @@ input:focus {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 32px;
+  font-size: 34px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .playing-card.small .card-rank {
@@ -564,9 +580,11 @@ input:focus {
 .my-hand {
   display: flex;
   justify-content: center;
-  padding: 16px;
-  background: #16213e;
+  padding: 20px 16px;
+  background: linear-gradient(180deg, #0f3460 0%, #16213e 100%);
   border-top: 2px solid #0f3460;
+  min-height: 140px;
+  align-items: flex-end;
 }
 
 /* Game Over */
@@ -581,17 +599,20 @@ input:focus {
 }
 
 .game-over-card {
-  background: #16213e;
+  background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
   padding: 40px;
   border-radius: 16px;
   text-align: center;
   min-width: 350px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border: 2px solid #e94560;
 }
 
 .game-over-card h2 {
   color: #e94560;
   margin-bottom: 24px;
   font-size: 32px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .final-scores {
@@ -667,6 +688,20 @@ input:focus {
   font-size: 10px;
   font-weight: bold;
   margin-left: 6px;
+}
+
+.player-label.partner {
+  border: 2px solid #2ecc71;
+}
+
+.partner-badge {
+  background: #2ecc71;
+  color: #000;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 9px;
+  font-weight: bold;
+  margin-left: 4px;
 }
 
 .player-team-info {
@@ -833,4 +868,44 @@ input:focus {
   color: #aaa;
   font-style: italic;
   margin-top: 16px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .game-table {
+    margin: 10px 20px;
+    border-width: 4px;
+  }
+
+  .game-info-bar {
+    padding: 8px 12px;
+    font-size: 13px;
+    gap: 12px;
+  }
+
+  .playing-card {
+    width: 60px;
+    height: 90px;
+  }
+
+  .playing-card .card-rank {
+    font-size: 11px;
+  }
+
+  .playing-card .card-center {
+    font-size: 22px;
+  }
+
+  .my-hand {
+    padding: 10px 8px;
+    min-height: 110px;
+  }
+
+  .lobby-body {
+    grid-template-columns: 1fr;
+  }
+
+  .lobby-actions {
+    grid-template-columns: 1fr;
+  }
 }
