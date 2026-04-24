@@ -27,7 +27,7 @@ public class LobbyController : ControllerBase
     {
         var lobbies = await _db.Lobbies
             .Include(l => l.Players).ThenInclude(p => p.User)
-            .Where(l => l.Status == LobbyStatus.Waiting)
+            .Where(l => l.Status == LobbyStatus.Waiting && !l.IsPrivate)
             .OrderByDescending(l => l.CreatedAt)
             .ToListAsync();
 
@@ -55,7 +55,8 @@ public class LobbyController : ControllerBase
         {
             Name = req.Name,
             Code = code,
-            HostId = userId
+            HostId = userId,
+            IsPrivate = req.IsPrivate
         };
 
         lobby.Players.Add(new LobbyPlayer { UserId = userId, Seat = 0 });

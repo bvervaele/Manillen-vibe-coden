@@ -40,11 +40,11 @@ export const lobby = {
   get: (id) =>
     fetch(`${API_URL}/lobby/${id}`, { headers: getHeaders() }).then(handleResponse),
 
-  create: (name) =>
+  create: (name, isPrivate = false) =>
     fetch(`${API_URL}/lobby`, {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({ name, isPrivate }),
     }).then(handleResponse),
 
   join: (code) =>
