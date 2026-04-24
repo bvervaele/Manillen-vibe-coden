@@ -177,10 +177,26 @@ input:focus {
 .action-card form {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
-.action-card input {
+.action-card input[type="text"] {
   flex: 1;
+}
+
+.private-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #aaa;
+  cursor: pointer;
+  width: 100%;
+}
+
+.private-toggle input[type="checkbox"] {
+  width: auto;
+  accent-color: #e94560;
 }
 
 .lobby-content h2 {

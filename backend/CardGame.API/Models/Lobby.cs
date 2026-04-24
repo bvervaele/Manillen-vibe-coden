@@ -13,6 +13,7 @@ public class Lobby
     public string Name { get; set; } = string.Empty;
     public string Code { get; set; } = string.Empty;
     public Guid HostId { get; set; }
+    public bool IsPrivate { get; set; }
     public LobbyStatus Status { get; set; } = LobbyStatus.Waiting;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

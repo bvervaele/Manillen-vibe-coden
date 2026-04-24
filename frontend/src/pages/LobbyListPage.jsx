@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 export default function LobbyListPage() {
   const [lobbies, setLobbies] = useState([]);
   const [newName, setNewName] = useState('');
+  const [isPrivate, setIsPrivate] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState('');
   const { user, logout } = useAuth();
@@ -30,7 +31,7 @@ export default function LobbyListPage() {
     e.preventDefault();
     if (!newName.trim()) return;
     try {
-      const data = await lobbyApi.create(newName);
+      const data = await lobbyApi.create(newName, isPrivate);
       navigate(`/lobby/${data.id}`);
     } catch (err) {
       setError(err.message);
@@ -79,6 +80,14 @@ export default function LobbyListPage() {
                 onChange={(e) => setNewName(e.target.value)}
                 required
               />
+              <label className="private-toggle">
+                <input
+                  type="checkbox"
+                  checked={isPrivate}
+                  onChange={(e) => setIsPrivate(e.target.checked)}
+                />
+                Private (invite code only)
+              </label>
               <button type="submit">Create</button>
             </form>
           </div>
