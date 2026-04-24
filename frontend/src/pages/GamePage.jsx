@@ -27,6 +27,8 @@ export default function GamePage() {
   const [waitingForTrump, setWaitingForTrump] = useState(false);
   const [gameOver, setGameOver] = useState(null);
   const [lastTrick, setLastTrick] = useState(null);
+  const [lastTrickData, setLastTrickData] = useState(null);
+  const [showLastTrick, setShowLastTrick] = useState(false);
   const [roundOver, setRoundOver] = useState(null);
   const [error, setError] = useState('');
   const [playLocked, setPlayLocked] = useState(false);
@@ -81,6 +83,8 @@ export default function GamePage() {
           setTrump(null);
           setCurrentTrick([]);
           setLastTrick(null);
+          setLastTrickData(null);
+          setShowLastTrick(false);
           setRoundOver(null);
           setCurrentPlayer(-1);
         }
@@ -121,13 +125,21 @@ export default function GamePage() {
         if (mounted) setCurrentPlayer(seat);
       });
 
-      conn.on('TrickComplete', ({ winnerSeat, winnerTeam, points, roundScores: newRoundScores, scores: newScores, isLastTrick, trickNumber }) => {
+      conn.on('TrickComplete', ({ winnerSeat, winnerTeam, points, roundScores: newRoundScores, scores: newScores, isLastTrick, trickNumber, cards }) => {
         if (!mounted) return;
         setScores(newScores);
         if (newRoundScores) setRoundScores(newRoundScores);
         const winner = playersRef.current.find((p) => p.seat === winnerSeat);
         const teamLabel = winnerTeam === 0 ? 'Team 1' : 'Team 2';
         setLastTrick(`${winner?.username || 'Player'} won trick ${trickNumber} for ${teamLabel} (+${points} pts)`);
+        setLastTrickData({
+          cards: cards || [],
+          winnerSeat,
+          winnerName: winner?.username || 'Player',
+          winnerTeam,
+          points,
+          trickNumber,
+        });
         if (!isLastTrick) {
           setTimeout(() => {
             if (mounted) {
@@ -263,6 +275,9 @@ export default function GamePage() {
         )}
         {waitingForTrump && <span className="waiting-trump">Waiting for dealer to pick trump...</span>}
         {lastTrick && <span className="trick-result">{lastTrick}</span>}
+        {lastTrickData && !showLastTrick && (
+          <button className="btn-last-trick" onClick={() => setShowLastTrick(true)}>View Last Trick</button>
+        )}
         {error && <span className="error-inline">{error}</span>}
       </div>
 
@@ -362,6 +377,33 @@ export default function GamePage() {
           />
         ))}
       </div>
+
+      {/* Last Trick overlay */}
+      {showLastTrick && lastTrickData && (
+        <div className="last-trick-overlay" onClick={() => setShowLastTrick(false)}>
+          <div className="last-trick-popup" onClick={(e) => e.stopPropagation()}>
+            <h2>Trick {lastTrickData.trickNumber}</h2>
+            <div className="last-trick-cards">
+              {lastTrickData.cards.map((tc) => {
+                const player = players.find((p) => p.seat === tc.seat);
+                const isWinner = tc.seat === lastTrickData.winnerSeat;
+                return (
+                  <div key={tc.seat} className={`last-trick-entry ${isWinner ? 'winner' : ''}`}>
+                    <div className="last-trick-player-name">{player?.username || `Seat ${tc.seat}`}</div>
+                    <PlayingCard card={tc.card} small />
+                    {isWinner && <div className="winner-badge">Winner</div>}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="last-trick-info">
+              <span>{lastTrickData.winnerName} won for Team {lastTrickData.winnerTeam + 1}</span>
+              <span className="last-trick-points">+{lastTrickData.points} pts</span>
+            </div>
+            <button onClick={() => setShowLastTrick(false)}>Close</button>
+          </div>
+        </div>
+      )}
 
       {/* Game Over overlay */}
       {gameOver && (
