@@ -28,6 +28,9 @@ namespace CardGame.API.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("CounterPhase")
+                        .HasColumnType("integer");
+
                     b.Property<int>("CurrentPlayerSeat")
                         .HasColumnType("integer");
 
@@ -47,6 +50,9 @@ namespace CardGame.API.Migrations
 
                     b.Property<Guid>("LobbyId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Multiplier")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Round")
                         .HasColumnType("integer");

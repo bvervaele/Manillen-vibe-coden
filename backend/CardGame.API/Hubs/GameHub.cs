@@ -129,17 +129,90 @@ public class GameHub : Hub
         game.TrumpSuit = trumpSuit;
         game.TrumpChosenBy = player.Seat;
         game.WaitingForTrump = false;
-        // Player to the left of dealer starts
+        game.Multiplier = 1;
+        game.CounterPhase = 1;
         game.CurrentPlayerSeat = (game.DealerSeat + 1) % 4;
 
         await _db.SaveChangesAsync();
 
         var trumpName = GameService.GetSuitName(trumpSuit);
+        int dealerTeam = GameService.GetTeam(game.DealerSeat);
+        int opponentTeam = 1 - dealerTeam;
+
         await Clients.Group(lobbyId).SendAsync("TrumpChosen", new
         {
             Trump = trumpName,
             TrumpSuit = trumpSuit,
             ChosenBy = game.DealerSeat,
+            CurrentPlayerSeat = game.CurrentPlayerSeat,
+            CounterPhase = 1,
+            CounterTeam = opponentTeam,
+            Multiplier = 1
+        });
+    }
+
+    public async Task Counter(string lobbyId)
+    {
+        var userId = GetUserId();
+        var lobby = await _db.Lobbies
+            .Include(l => l.Players)
+            .Include(l => l.Game)
+            .FirstOrDefaultAsync(l => l.Id == Guid.Parse(lobbyId));
+
+        if (lobby?.Game == null) return;
+        var game = lobby.Game;
+        var player = lobby.Players.FirstOrDefault(p => p.UserId == userId);
+        if (player == null) return;
+
+        int dealerTeam = GameService.GetTeam(game.DealerSeat);
+        int playerTeam = GameService.GetTeam(player.Seat);
+
+        if (game.CounterPhase == 1 && playerTeam != dealerTeam)
+        {
+            game.Multiplier = 2;
+            game.CounterPhase = 2;
+            await _db.SaveChangesAsync();
+
+            await Clients.Group(lobbyId).SendAsync("Countered", new
+            {
+                CounterPhase = 2,
+                CounterTeam = dealerTeam,
+                Multiplier = 2
+            });
+        }
+        else if (game.CounterPhase == 2 && playerTeam == dealerTeam && player.Seat != game.DealerSeat)
+        {
+            game.Multiplier = 4;
+            game.CounterPhase = 0;
+            await _db.SaveChangesAsync();
+
+            await Clients.Group(lobbyId).SendAsync("CounterResolved", new
+            {
+                Multiplier = 4,
+                CurrentPlayerSeat = game.CurrentPlayerSeat
+            });
+        }
+    }
+
+    public async Task PassCounter(string lobbyId)
+    {
+        var userId = GetUserId();
+        var lobby = await _db.Lobbies
+            .Include(l => l.Players)
+            .Include(l => l.Game)
+            .FirstOrDefaultAsync(l => l.Id == Guid.Parse(lobbyId));
+
+        if (lobby?.Game == null) return;
+        var game = lobby.Game;
+
+        if (game.CounterPhase == 0) return;
+
+        game.CounterPhase = 0;
+        await _db.SaveChangesAsync();
+
+        await Clients.Group(lobbyId).SendAsync("CounterResolved", new
+        {
+            Multiplier = game.Multiplier,
             CurrentPlayerSeat = game.CurrentPlayerSeat
         });
     }
@@ -160,9 +233,9 @@ public class GameHub : Hub
 
         var game = lobby.Game;
 
-        if (game.WaitingForTrump)
+        if (game.WaitingForTrump || game.CounterPhase > 0)
         {
-            await Clients.Caller.SendAsync("Error", "Waiting for dealer to choose trump");
+            await Clients.Caller.SendAsync("Error", "Waiting for trump or counter phase");
             return;
         }
 
@@ -233,9 +306,9 @@ public class GameHub : Hub
 
             if (isLastTrick)
             {
-                // Round over — only points over 30 count toward game score
-                int team0Earned = Math.Max(0, roundScores[0] - 30);
-                int team1Earned = Math.Max(0, roundScores[1] - 30);
+                // Round over — only points over 30 count, multiplied by counter
+                int team0Earned = Math.Max(0, roundScores[0] - 30) * game.Multiplier;
+                int team1Earned = Math.Max(0, roundScores[1] - 30) * game.Multiplier;
                 scores[0] += team0Earned;
                 scores[1] += team1Earned;
 
@@ -325,6 +398,8 @@ public class GameHub : Hub
         game.DealerSeat = (game.DealerSeat + 1) % 4;
         game.TrumpSuit = -1;
         game.WaitingForTrump = true;
+        game.Multiplier = 1;
+        game.CounterPhase = 0;
 
         await _db.SaveChangesAsync();
         await StartNewRound(lobby, game);
@@ -360,7 +435,9 @@ public class GameHub : Hub
             Scores = scores,
             RoundScores = roundScores,
             CurrentTrick = trick.Select(t => new { t.Seat, t.Card }).ToList(),
-            IsFinished = game.IsFinished
+            IsFinished = game.IsFinished,
+            Multiplier = game.Multiplier,
+            CounterPhase = game.CounterPhase
         });
 
         // Send this player's hand

@@ -19,6 +19,8 @@ public class Game
     public int Round { get; set; } = 1;
     public int TrickNumber { get; set; } = 1;
     public bool IsFinished { get; set; }
-    public bool WaitingForTrump { get; set; } // True when dealer must pick trump
+    public bool WaitingForTrump { get; set; }
+    public int Multiplier { get; set; } = 1;
+    public int CounterPhase { get; set; } // 0=none, 1=waiting for opponent counter, 2=waiting for partner counter-back
     public DateTime StartedAt { get; set; } = DateTime.UtcNow;
 }
