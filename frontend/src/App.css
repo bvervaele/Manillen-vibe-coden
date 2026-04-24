@@ -834,3 +834,71 @@ input:focus {
   font-style: italic;
   margin-top: 16px;
 }
+
+/* Counter Overlay */
+.counter-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.counter-card {
+  background: #16213e;
+  padding: 40px;
+  border-radius: 16px;
+  text-align: center;
+  min-width: 350px;
+}
+
+.counter-card h2 {
+  color: #f39c12;
+  margin-bottom: 12px;
+  font-size: 28px;
+}
+
+.counter-card p {
+  color: #aaa;
+  margin-bottom: 24px;
+  font-size: 16px;
+}
+
+.counter-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+.counter-btn {
+  background: #e94560;
+  font-size: 18px;
+  padding: 14px 32px;
+  font-weight: bold;
+}
+
+.counter-btn:hover {
+  background: #c73550;
+  transform: scale(1.05);
+}
+
+.counter-pass-btn {
+  background: #333;
+  font-size: 16px;
+  padding: 14px 24px;
+}
+
+.counter-pass-btn:hover {
+  background: #555;
+}
+
+.multiplier-badge {
+  background: #f39c12;
+  color: #000;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 14px;
+}

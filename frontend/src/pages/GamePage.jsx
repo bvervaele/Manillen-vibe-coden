@@ -30,6 +30,9 @@ export default function GamePage() {
   const [roundOver, setRoundOver] = useState(null);
   const [error, setError] = useState('');
   const [playLocked, setPlayLocked] = useState(false);
+  const [counterPhase, setCounterPhase] = useState(0);
+  const [counterTeam, setCounterTeam] = useState(-1);
+  const [multiplier, setMultiplier] = useState(1);
   const connectionRef = useRef(null);
   const playersRef = useRef([]);
 
@@ -53,7 +56,7 @@ export default function GamePage() {
       connectionRef.current = conn;
 
       // Clear any stale handlers from previous pages
-      clearHandlers(['NewRound', 'HandsDealt', 'ChooseTrumpRequest', 'TrumpChosen', 'CardPlayed', 'NextTurn', 'TrickComplete', 'RoundOver', 'GameOver', 'ReturnedToLobby', 'LobbyState', 'PlayerJoined', 'PlayerLeft', 'ChatMessage', 'GameStarted', 'GameState', 'MyHand', 'Error']);
+      clearHandlers(['NewRound', 'HandsDealt', 'ChooseTrumpRequest', 'TrumpChosen', 'Countered', 'CounterResolved', 'CardPlayed', 'NextTurn', 'TrickComplete', 'RoundOver', 'GameOver', 'ReturnedToLobby', 'LobbyState', 'PlayerJoined', 'PlayerLeft', 'ChatMessage', 'GameStarted', 'GameState', 'MyHand', 'Error']);
 
       // Full state sync — handles page load / reconnect
       conn.on('GameState', (state) => {
@@ -66,6 +69,8 @@ export default function GamePage() {
         setWaitingForTrump(state.waitingForTrump);
         if (state.trump) setTrump(state.trump);
         if (state.currentTrick?.length > 0) setCurrentTrick(state.currentTrick);
+        if (state.multiplier) setMultiplier(state.multiplier);
+        if (state.counterPhase != null) setCounterPhase(state.counterPhase);
       });
 
       conn.on('MyHand', (hand) => {
@@ -83,6 +88,9 @@ export default function GamePage() {
           setLastTrick(null);
           setRoundOver(null);
           setCurrentPlayer(-1);
+          setCounterPhase(0);
+          setCounterTeam(-1);
+          setMultiplier(1);
         }
       });
 
@@ -99,10 +107,30 @@ export default function GamePage() {
         }
       });
 
-      conn.on('TrumpChosen', ({ trump: t, trumpSuit, chosenBy, currentPlayerSeat }) => {
+      conn.on('TrumpChosen', ({ trump: t, trumpSuit, chosenBy, currentPlayerSeat, counterPhase: cp, counterTeam: ct, multiplier: m }) => {
         if (mounted) {
           setTrump(t);
           setWaitingForTrump(false);
+          setCurrentPlayer(currentPlayerSeat);
+          setCounterPhase(cp || 0);
+          setCounterTeam(ct ?? -1);
+          setMultiplier(m || 1);
+        }
+      });
+
+      conn.on('Countered', ({ counterPhase: cp, counterTeam: ct, multiplier: m }) => {
+        if (mounted) {
+          setCounterPhase(cp);
+          setCounterTeam(ct);
+          setMultiplier(m);
+        }
+      });
+
+      conn.on('CounterResolved', ({ multiplier: m, currentPlayerSeat }) => {
+        if (mounted) {
+          setCounterPhase(0);
+          setCounterTeam(-1);
+          setMultiplier(m);
           setCurrentPlayer(currentPlayerSeat);
         }
       });
@@ -194,8 +222,24 @@ export default function GamePage() {
     };
   }, [lobbyId, user.userId]);
 
+  const handleCounter = async () => {
+    try {
+      await connectionRef.current.invoke('Counter', lobbyId);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handlePassCounter = async () => {
+    try {
+      await connectionRef.current.invoke('PassCounter', lobbyId);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   const playCard = async (card) => {
-    if (mySeat !== currentPlayer || waitingForTrump || playLocked) return;
+    if (mySeat !== currentPlayer || waitingForTrump || playLocked || counterPhase > 0) return;
     setPlayLocked(true);
     try {
       await connectionRef.current.invoke('PlayCard', lobbyId, JSON.stringify(card));
@@ -261,7 +305,9 @@ export default function GamePage() {
             Trump: <strong className={`trump-${trump.toLowerCase()}`}>{SUIT_SYMBOLS[trump]} {trump}</strong>
           </span>
         )}
+        {multiplier > 1 && <span className="multiplier-badge">{multiplier}x</span>}
         {waitingForTrump && <span className="waiting-trump">Waiting for dealer to pick trump...</span>}
+        {counterPhase > 0 && <span className="waiting-trump">Counter phase...</span>}
         {lastTrick && <span className="trick-result">{lastTrick}</span>}
         {error && <span className="error-inline">{error}</span>}
       </div>
@@ -284,6 +330,38 @@ export default function GamePage() {
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Counter overlay */}
+      {counterPhase > 0 && (
+        <div className="counter-overlay">
+          <div className="counter-card">
+            {counterPhase === 1 && myTeam === counterTeam ? (
+              <>
+                <h2>Counter?</h2>
+                <p>Opponent chose trump. Counter to play for <strong>2x points</strong>!</p>
+                <div className="counter-buttons">
+                  <button className="counter-btn" onClick={handleCounter}>Counter (2x)</button>
+                  <button className="counter-pass-btn" onClick={handlePassCounter}>Pass</button>
+                </div>
+              </>
+            ) : counterPhase === 2 && myTeam === counterTeam && mySeat !== dealerSeat ? (
+              <>
+                <h2>Counter Back?</h2>
+                <p>Opponents countered! Counter back for <strong>4x points</strong>!</p>
+                <div className="counter-buttons">
+                  <button className="counter-btn" onClick={handleCounter}>Counter Back (4x)</button>
+                  <button className="counter-pass-btn" onClick={handlePassCounter}>Pass</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2>Counter Phase</h2>
+                <p>Waiting for {counterPhase === 1 ? 'opponents' : "dealer's partner"} to decide...</p>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -358,7 +436,7 @@ export default function GamePage() {
             key={`${card.suit}-${card.rank}`}
             card={card}
             onClick={() => playCard(card)}
-            playable={mySeat === currentPlayer && !waitingForTrump && !playLocked}
+            playable={mySeat === currentPlayer && !waitingForTrump && !playLocked && counterPhase === 0}
           />
         ))}
       </div>
