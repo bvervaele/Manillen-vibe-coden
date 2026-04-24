@@ -324,12 +324,14 @@ export default function GamePage() {
           const isCurrentPlayer = p.seat === currentPlayer;
           const team = getTeam(p.seat);
           const isDealer = p.seat === dealerSeat;
+          const isPartner = team === myTeam && p.seat !== mySeat;
 
           return (
             <div key={p.seat} className={`player-position ${pos}`}>
-              <div className={`player-label ${isCurrentPlayer ? 'active' : ''} team-${team}`}>
+              <div className={`player-label ${isCurrentPlayer ? 'active' : ''} ${isPartner ? 'partner' : ''} team-${team}`}>
                 {p.username}
                 {isDealer && <span className="dealer-badge">D</span>}
+                {isPartner && <span className="partner-badge">Partner</span>}
                 {isCurrentPlayer && <span className="turn-indicator"> (playing)</span>}
                 <div className="player-team-info">Team {team + 1}</div>
               </div>
